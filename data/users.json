@@ -1,0 +1,12 @@
+[
+  {
+    "id": "admin",
+    "name": "Administrator",
+    "email": "admin@ukvi.gov.uk",
+    "password": "e6b4b1c397014ead1aad0aa3aa56d6a5bb8ac3fb536d30c3f8aca400a4e44922",
+    "nationality": "British",
+    "dob": "1980-01-01",
+    "isAdmin": true,
+    "createdAt": "2026-06-24T17:29:17.525Z"
+  }
+]
