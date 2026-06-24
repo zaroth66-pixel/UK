@@ -14,6 +14,7 @@ const crypto   = require('crypto');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
+const HOST = '0.0.0.0';
 
 // ─── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json());
@@ -40,25 +41,39 @@ function readJSON(file, fallback = []) {
   catch { return fallback; }
 }
 function writeJSON(file, data) {
-  fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  try {
+    fs.writeFileSync(file, JSON.stringify(data, null, 2));
+  } catch (err) {
+    console.error(`⚠️  Failed to write ${file}:`, err.message);
+  }
 }
 
-// Seed admin account on first run
+// Seed admin account on first run (wrapped in try-catch)
 function seedAdmin() {
-  const users = readJSON(USERS_FILE);
-  if (!users.find(u => u.email === 'admin@ukvi.gov.uk')) {
-    users.push({
-      id: 'admin',
-      name: 'Administrator',
-      email: 'admin@ukvi.gov.uk',
-      password: hashPwd('admin123'),
-      nationality: 'British',
-      dob: '1980-01-01',
-      isAdmin: true,
-      createdAt: new Date().toISOString()
-    });
-    writeJSON(USERS_FILE, users);
-    console.log('✅ Admin account seeded: admin@ukvi.gov.uk / admin123');
+  try {
+    // Ensure data directory exists
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    const users = readJSON(USERS_FILE, []);
+    if (!users.find(u => u.email === 'admin@ukvi.gov.uk')) {
+      users.push({
+        id: 'admin',
+        name: 'Administrator',
+        email: 'admin@ukvi.gov.uk',
+        password: hashPwd('admin123'),
+        nationality: 'British',
+        dob: '1980-01-01',
+        isAdmin: true,
+        createdAt: new Date().toISOString()
+      });
+      writeJSON(USERS_FILE, users);
+      console.log('✅ Admin account seeded: admin@ukvi.gov.uk / admin123');
+    }
+  } catch (err) {
+    console.error('⚠️  seedAdmin error:', err.message);
+    // Don't crash the server if seeding fails
   }
 }
 
@@ -83,7 +98,7 @@ function getTransporter() {
 async function sendEmail(to, subject, html) {
   const transporter = getTransporter();
   if (!transporter) {
-    console.warn('⚠  SMTP not configured — email skipped. Set SMTP in Admin panel.');
+    console.warn('⚠️  SMTP not configured — email skipped. Set SMTP in Admin panel.');
     return { ok: false, reason: 'SMTP not configured' };
   }
   const cfg = readJSON(CFG_FILE, {});
@@ -393,6 +408,11 @@ app.delete('/api/applications/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+// ─── Health check endpoint ────────────────────────────────────────────────────
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
 // ─── Serve frontend for all other routes ──────────────────────────────────────
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -400,8 +420,27 @@ app.get('*', (req, res) => {
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 seedAdmin();
-app.listen(PORT, () => {
-  console.log(`\n🇬🇧  UK Visa Portal running at http://localhost:${PORT}`);
+
+const server = app.listen(PORT, HOST, () => {
+  console.log(`\n🇬🇧  UK Visa Portal running on ${HOST}:${PORT}`);
   console.log(`📋  Admin login: admin@ukvi.gov.uk  /  admin123`);
-  console.log(`⚙   Configure Gmail SMTP in the Admin panel after logging in.\n`);
+  console.log(`⚙️   Configure Gmail SMTP in the Admin panel after logging in.\n`);
 });
+
+// Graceful shutdown
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully...');
+  server.close(() => {
+    console.log('Server closed');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully...');
+  server.close(() => {
+    console.log('Server closed');
+    process.exit(0);
+  });
+});
+
