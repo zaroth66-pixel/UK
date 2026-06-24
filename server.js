@@ -19,9 +19,8 @@ const HOST = '0.0.0.0';
 // ─── Middleware ────────────────────────────────────────────────────────────────
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
 
-// Simple CORS for local dev
+// Simple CORS
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
@@ -412,6 +411,9 @@ app.delete('/api/applications/:id', (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// ─── Static files (after all API routes) ──────────────────────────────────────
+app.use(express.static(path.join(__dirname, 'public')));
 
 // ─── Serve frontend for all other routes ──────────────────────────────────────
 app.get('*', (req, res) => {
