@@ -1,852 +1,361 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UK Visas & Immigration — Application Portal</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--navy:#0a1628;--gold:#c9a84c;--light-gold:#f0d080;--cream:#f8f6f0;--border:#e0ddd5;--muted:#6b7280;--success:#166534;--success-bg:#dcfce7;--danger:#991b1b;--danger-bg:#fee2e2}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:#1a1a2e;min-height:100vh}
-
-/* HEADER */
-.header{background:var(--navy);color:white}
-.header-top{background:#0d1f3c;padding:7px 24px;display:flex;align-items:center;gap:10px;font-size:12px;color:#a0aec0}
-.header-main{padding:14px 24px;display:flex;align-items:center;gap:14px}
-.crown{font-size:26px;color:var(--gold)}
-.header-title{font-size:18px;font-weight:600;letter-spacing:.5px}
-.header-sub{font-size:12px;color:#a0aec0;margin-top:1px}
-.gold-bar{height:4px;background:linear-gradient(90deg,var(--gold),var(--light-gold),var(--gold))}
-.nav-bar{background:#1a2f4e;padding:0 24px;display:flex;gap:0;overflow-x:auto}
-.nav-item{padding:10px 18px;font-size:13px;color:#a0aec0;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
-.nav-item:hover,.nav-item.active{color:var(--gold);border-bottom-color:var(--gold)}
-
-/* LAYOUT */
-.container{max-width:920px;margin:0 auto;padding:24px 16px}
-.page{display:none}.page.active{display:block}
-.card{background:white;border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px}
-.card-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--gold)}
-.card-icon{width:36px;height:36px;background:var(--navy);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px;flex-shrink:0}
-.card-title{font-size:16px;font-weight:600;color:var(--navy)}
-.card-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-
-/* FORMS */
-label{display:block;font-size:13px;font-weight:500;color:var(--navy);margin-bottom:5px}
-input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;color:#1a1a2e;background:white;font-family:inherit;transition:border-color .2s}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15)}
-textarea{resize:vertical;min-height:80px}
-.form-group{margin-bottom:15px}
-.required{color:#dc2626;margin-left:2px}
-.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:3px}
-
-/* BUTTONS */
-.btn{padding:10px 22px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
-.btn-primary{background:var(--navy);color:white}.btn-primary:hover{background:#0d1f3c}
-.btn-primary:disabled{background:#6b7280;cursor:not-allowed}
-.btn-gold{background:var(--gold);color:var(--navy)}.btn-gold:hover{background:#b8973e}
-.btn-outline{background:transparent;color:var(--navy);border:1px solid var(--border)}.btn-outline:hover{background:#f5f5f5}
-.btn-sm{padding:7px 14px;font-size:13px}
-.btn-success{background:var(--success-bg);color:var(--success);border:1px solid #86efac}
-.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid #fca5a5}
-
-/* BADGES */
-.badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;display:inline-block}
-.badge-pending{background:#fef3c7;color:#92400e}
-.badge-approved{background:var(--success-bg);color:var(--success)}
-.badge-rejected{background:var(--danger-bg);color:var(--danger)}
-
-/* ALERTS */
-.alert{padding:12px 16px;border-radius:6px;font-size:13px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px;line-height:1.5}
-.alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
-.alert-success{background:var(--success-bg);border:1px solid #86efac;color:var(--success)}
-.alert-danger{background:var(--danger-bg);border:1px solid #fca5a5;color:var(--danger)}
-.alert-warning{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
-
-/* STEPS */
-.step-indicator{display:flex;align-items:center;margin-bottom:28px}
-.step{display:flex;align-items:center;gap:8px;flex:1}
-.step-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border:2px solid var(--border);color:var(--muted);background:white;transition:all .3s;flex-shrink:0}
-.step.done .step-num{background:var(--gold);border-color:var(--gold);color:var(--navy)}
-.step.active .step-num{background:var(--navy);border-color:var(--navy);color:white}
-.step-label{font-size:12px;color:var(--muted);font-weight:500}
-.step.active .step-label{color:var(--navy);font-weight:600}
-.step-line{height:2px;flex:1;background:var(--border);margin:0 8px;transition:background .3s}
-.step-line.done{background:var(--gold)}
-
-/* VISA TYPE CARDS */
-.visa-types{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
-.visa-card{border:2px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;transition:all .2s;position:relative}
-.visa-card:hover,.visa-card.selected{border-color:var(--gold);background:#fffdf5}
-.visa-card.selected::after{content:'✓';position:absolute;top:10px;right:12px;color:var(--gold);font-size:18px;font-weight:700}
-.visa-card-icon{font-size:26px;margin-bottom:6px}
-.visa-card-title{font-size:14px;font-weight:600;color:var(--navy)}
-.visa-card-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
-
-/* SECTION TITLE */
-.section-title{font-size:13px;font-weight:600;color:var(--navy);margin:18px 0 11px;padding-bottom:6px;border-bottom:1px solid var(--border)}
-
-/* HERO */
-.hero-banner{background:var(--navy);color:white;border-radius:8px;padding:28px;margin-bottom:24px;position:relative;overflow:hidden}
-.hero-banner::after{content:'🇬🇧';position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.12}
-.hero-title{font-size:22px;font-weight:700;margin-bottom:6px}
-.hero-sub{font-size:14px;color:#a0aec0;max-width:500px;line-height:1.6}
-.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:20px;border-radius:6px;overflow:hidden}
-.stat-box{background:#1a2f4e;padding:12px 16px}
-.stat-num{font-size:20px;font-weight:700;color:var(--gold)}
-.stat-lbl{font-size:11px;color:#a0aec0;margin-top:2px}
-
-/* TIMELINE */
-.timeline{border-left:2px solid var(--gold);padding-left:20px;margin-left:8px}
-.timeline-item{position:relative;margin-bottom:14px}
-.timeline-item::before{content:'';position:absolute;left:-25px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.timeline-title{font-size:13px;font-weight:600;color:var(--navy)}
-.timeline-desc{font-size:12px;color:var(--muted);margin-top:2px}
-
-/* PASSWORD TOGGLE */
-.pwd-wrap{position:relative}
-.pwd-wrap input{padding-right:40px}
-.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:0}
-
-/* SMTP SECTION */
-.smtp-section{background:#fffdf5;border:1px solid #e8d58a;border-radius:8px;padding:20px;margin-bottom:20px}
-.smtp-title{font-size:14px;font-weight:600;color:#92400e;margin-bottom:12px}
-
-/* APP LIST */
-.app-list-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
-.app-list-row:last-child{border-bottom:none}
-.avatar{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
-
-/* ADMIN ROW */
-.admin-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);gap:12px}
-.admin-row:last-child{border-bottom:none}
-
-/* MODALS */
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center;padding:20px}
-.modal-bg.open{display:flex}
-.modal{background:white;border-radius:12px;padding:28px;max-width:580px;width:100%;max-height:90vh;overflow-y:auto}
-.modal-title{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:3px}
-.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
-
-/* CERTIFICATE */
-.certificate{background:white;border:8px solid var(--navy);border-radius:4px;padding:36px;text-align:center;position:relative;font-family:Georgia,serif}
-.cert-border{border:3px solid var(--gold);border-radius:2px;padding:28px;position:relative}
-.cert-corner{position:absolute;width:18px;height:18px;border-color:var(--gold);border-style:solid}
-.cert-tl{top:5px;left:5px;border-width:3px 0 0 3px}
-.cert-tr{top:5px;right:5px;border-width:3px 3px 0 0}
-.cert-bl{bottom:5px;left:5px;border-width:0 0 3px 3px}
-.cert-br{bottom:5px;right:5px;border-width:0 3px 3px 0}
-.cert-logo{font-size:44px;margin-bottom:6px}
-.cert-issuer{font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
-.cert-heading{font-size:24px;font-weight:700;color:var(--navy);letter-spacing:1px}
-.cert-subheading{font-size:12px;color:var(--muted);margin-bottom:22px;margin-top:3px}
-.cert-divider{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px 0}
-.cert-granted{font-size:12px;color:var(--muted);margin-bottom:3px}
-.cert-name{font-size:26px;color:var(--navy);font-style:italic;margin-bottom:18px}
-.cert-details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;text-align:center}
-.cert-detail-item{background:var(--cream);border-radius:6px;padding:10px 8px}
-.cert-detail-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-family:'Segoe UI',sans-serif}
-.cert-detail-value{font-size:13px;font-weight:600;color:var(--navy);margin-top:3px;font-family:'Segoe UI',sans-serif}
-.cert-footer{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:32px;text-align:left}
-.cert-sig-line{border-top:1px solid #999;padding-top:5px;margin-top:20px}
-.cert-sig-name{font-size:12px;font-weight:600;color:var(--navy);font-family:'Segoe UI',sans-serif}
-.cert-sig-title{font-size:10px;color:var(--muted);font-family:'Segoe UI',sans-serif}
-.cert-ref{font-size:10px;color:var(--muted);margin-top:14px;font-family:'Segoe UI',sans-serif}
-.ref-number{font-weight:700;color:var(--navy);letter-spacing:1px}
-
-/* SPINNER */
-.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;display:inline-block}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-@media print{.modal-bg .modal > *:not(#certificate){display:none!important}.header,.nav-bar{display:none}}
-@media(max-width:640px){.grid-2,.grid-3,.visa-types,.cert-details,.stats-bar{grid-template-columns:1fr}.cert-footer{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>UK Visa Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --safe-top: max(20px, env(safe-area-inset-top));
+      --safe-bottom: max(20px, env(safe-area-inset-bottom));
+      --safe-left: max(20px, env(safe-area-inset-left));
+      --safe-right: max(20px, env(safe-area-inset-right));
+      --primary: #0a1628;
+      --gold: #c9a84c;
+      --success: #10b981;
+      --danger: #ef4444;
+      --light: #f8f6f0;
+      --border: #e5e7eb;
+    }
+    html, body { width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fff; color: var(--primary); overflow-x: hidden; }
+    body { padding-top: var(--safe-top); padding-bottom: var(--safe-bottom); padding-left: var(--safe-left); padding-right: var(--safe-right); }
+    #app { min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: var(--primary); color: white; padding: 20px; text-align: center; border-bottom: 4px solid var(--gold); }
+    .header h1 { font-size: 24px; margin-bottom: 4px; letter-spacing: 1px; }
+    .header p { font-size: 12px; color: #a0aec0; letter-spacing: 1px; }
+    .container { flex: 1; padding: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
+    .screen { display: none; animation: fadeIn 0.3s ease-in; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .progress-bar { height: 4px; background: var(--border); margin-bottom: 20px; border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--gold); transition: width 0.3s ease; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+    input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; font-family: inherit; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1); }
+    textarea { resize: vertical; min-height: 100px; }
+    .checkbox-group { display: flex; flex-direction: column; gap: 12px; }
+    .checkbox-item { display: flex; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .checkbox-item:hover { background: var(--light); border-color: var(--gold); }
+    .checkbox-item input[type="checkbox"] { width: auto; margin-right: 12px; cursor: pointer; accent-color: var(--gold); }
+    .checkbox-item label { margin: 0; cursor: pointer; flex: 1; }
+    .file-upload { border: 2px dashed var(--gold); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(201, 168, 76, 0.05); }
+    .file-upload:hover { background: rgba(201, 168, 76, 0.1); border-color: var(--primary); }
+    .file-upload input { display: none; }
+    .file-upload p { font-size: 14px; color: #6b7280; margin-bottom: 8px; }
+    .file-upload-icon { font-size: 32px; margin-bottom: 8px; }
+    .image-preview { position: relative; margin-top: 12px; border-radius: 8px; overflow: hidden; background: var(--light); }
+    .image-preview img { width: 100%; height: auto; display: block; }
+    .image-remove { position: absolute; top: 8px; right: 8px; background: var(--danger); color: white; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .button-group { display: flex; gap: 12px; margin-top: 20px; padding-bottom: var(--safe-bottom); }
+    button { flex: 1; padding: 14px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-primary { background: var(--gold); color: var(--primary); }
+    .btn-primary:hover { background: #b8941f; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(201, 168, 76, 0.3); }
+    .btn-secondary { background: var(--border); color: var(--primary); }
+    .btn-secondary:hover { background: #d1d5db; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #059669; }
+    .review-card { background: var(--light); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .review-card h3 { font-size: 14px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+    .review-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+    .review-item:last-child { border-bottom: none; }
+    .review-item label { margin: 0; font-weight: 600; font-size: 13px; color: #6b7280; }
+    .review-item span { font-weight: 600; color: var(--primary); }
+    .review-images { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .review-image { border-radius: 8px; overflow: hidden; background: white; border: 1px solid var(--border); cursor: pointer; }
+    .review-image img { width: 100%; height: 150px; object-fit: cover; }
+    .success-screen { text-align: center; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; }
+    .success-icon { font-size: 80px; margin-bottom: 20px; animation: bounce 0.6s ease-in-out; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    .success-screen h2 { font-size: 28px; margin-bottom: 12px; color: var(--success); }
+    .success-screen p { font-size: 16px; color: #6b7280; margin-bottom: 8px; line-height: 1.6; }
+    .reference-box { background: var(--light); border: 2px solid var(--gold); border-radius: 8px; padding: 20px; margin: 20px 0; text-align: center; }
+    .reference-box .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .reference-box .value { font-size: 24px; font-weight: bold; color: var(--primary); font-family: monospace; letter-spacing: 2px; }
+    .timeline { position: relative; padding: 20px 0; margin: 20px 0; }
+    .timeline-item { display: flex; margin-bottom: 20px; position: relative; }
+    .timeline-item::before { content: ''; position: absolute; left: 15px; top: 40px; width: 2px; height: 40px; background: var(--gold); }
+    .timeline-item:last-child::before { display: none; }
+    .timeline-dot { width: 32px; height: 32px; background: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; flex-shrink: 0; z-index: 1; }
+    .timeline-content { margin-left: 20px; flex: 1; }
+    .timeline-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .timeline-content p { font-size: 13px; color: #6b7280; }
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; animation: fadeIn 0.2s ease; }
+    .modal.active { display: flex; align-items: flex-end; }
+    .modal-content { background: white; width: 100%; border-radius: 16px 16px 0 0; padding: 20px; padding-bottom: calc(20px + var(--safe-bottom)); max-height: 80vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-header { font-size: 18px; font-weight: 600; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; padding: 0; width: auto; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .admin-header button { padding: 8px 16px; font-size: 14px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: var(--light); border-radius: 8px; padding: 16px; text-align: center; }
+    .stat-card .number { font-size: 32px; font-weight: bold; color: var(--gold); margin-bottom: 4px; }
+    .stat-card .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; }
+    .filter-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 8px; }
+    .filter-tabs button { padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); background: white; color: var(--primary); font-size: 14px; white-space: nowrap; flex-shrink: 0; }
+    .filter-tabs button.active { background: var(--gold); color: var(--primary); border-color: var(--gold); }
+    .app-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; cursor: pointer; transition: all 0.2s; }
+    .app-card:hover { border-color: var(--gold); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+    .app-card-photo { width: 60px; height: 60px; border-radius: 8px; background: var(--light); flex-shrink: 0; overflow: hidden; }
+    .app-card-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .app-card-info { flex: 1; }
+    .app-card-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .app-card-email { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .app-card-status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 480px) {
+      .header h1 { font-size: 20px; }
+      .container { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { padding: 0; }
+      .header, .button-group, .modal, .admin-header, .filter-tabs { display: none !important; }
+      .container { padding: 0; max-width: 100%; }
+    }
+  </style>
 </head>
 <body>
-
-<!-- HEADER -->
-<div class="header">
-  <div class="header-top">
-    <span>🇬🇧</span>
-    <span>GOV.UK — UK Visas & Immigration</span>
-    <span style="margin-left:auto;color:#4a5568">Official UK Government Service</span>
-  </div>
-  <div class="header-main">
-    <div class="crown">♔</div>
-    <div>
-      <div class="header-title">UK Visas & Immigration</div>
-      <div class="header-sub">Government — Home Office</div>
+  <div id="app">
+    <div class="header">
+      <h1>♔ UK Visas & Immigration</h1>
+      <p>His Majesty's Home Office</p>
     </div>
-    <div id="userIndicator" style="margin-left:auto;display:none;align-items:center;gap:10px">
-      <span id="userNameDisplay" style="font-size:13px;color:#a0aec0"></span>
-      <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,.3)" onclick="logout()">Sign out</button>
-    </div>
-    <div id="authBtns" style="margin-left:auto;display:flex;gap:8px">
-      <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,.3)" onclick="showPage('login')">Sign in</button>
-      <button class="btn btn-gold btn-sm" onclick="showPage('register')">Apply now</button>
-    </div>
-  </div>
-  <div class="gold-bar"></div>
-  <div class="nav-bar">
-    <div class="nav-item active" onclick="navTo('home',this)">Home</div>
-    <div class="nav-item" onclick="navTo('apply',this)">Apply for Visa</div>
-    <div class="nav-item" onclick="navTo('status',this)">Application Status</div>
-    <div class="nav-item" id="adminNavItem" style="display:none" onclick="navTo('admin',this)">Admin Panel</div>
-  </div>
-</div>
-
-<!-- ═══ HOME ═══════════════════════════════════════════════════════ -->
-<div id="page-home" class="page active">
-  <div class="container">
-    <div class="hero-banner">
-      <div class="hero-title">Apply for a UK Visa</div>
-      <div class="hero-sub">Start your secure visa application. Whether for tourism, business, study, or family — we process your application efficiently and keep you updated by email.</div>
-      <div class="stats-bar">
-        <div class="stat-box"><div class="stat-num">2.4M</div><div class="stat-lbl">Applications per year</div></div>
-        <div class="stat-box"><div class="stat-num">98%</div><div class="stat-lbl">Online processing</div></div>
-        <div class="stat-box"><div class="stat-num">~15</div><div class="stat-lbl">Working days average</div></div>
-      </div>
-    </div>
-    <div class="grid-2" style="margin-bottom:20px">
-      <div class="card" style="cursor:pointer;border-top:3px solid var(--gold)" onclick="showPage('apply')">
-        <div class="card-header" style="margin-bottom:10px;padding-bottom:10px"><div class="card-icon">✈</div><div><div class="card-title">Start New Application</div></div></div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.6">Apply for a visit, work, student, or family visa. Complete your form online and receive a decision by email.</p>
-        <div style="margin-top:14px"><span class="btn btn-gold btn-sm">Begin application →</span></div>
-      </div>
-      <div class="card" style="cursor:pointer;border-top:3px solid #1e40af" onclick="showPage('status')">
-        <div class="card-header" style="margin-bottom:10px;padding-bottom:10px"><div class="card-icon" style="background:#1e40af">📋</div><div><div class="card-title">Track Your Application</div></div></div>
-        <p style="font-size:13px;color:var(--muted);line-height:1.6">Check the status of your existing application using your registered email address.</p>
-        <div style="margin-top:14px"><span class="btn btn-outline btn-sm">Check status →</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="section-title">📅 Processing timelines</div>
-      <div class="timeline">
-        <div class="timeline-item"><div class="timeline-title">Visit Visa (Standard)</div><div class="timeline-desc">3–15 working days — Tourism, family visits, short stays up to 6 months</div></div>
-        <div class="timeline-item"><div class="timeline-title">Visit Visa (Priority)</div><div class="timeline-desc">5 working days — Expedited processing for urgent travel</div></div>
-        <div class="timeline-item"><div class="timeline-title">Skilled Worker Visa</div><div class="timeline-desc">3–8 weeks — Employer-sponsored employment in the UK</div></div>
-        <div class="timeline-item"><div class="timeline-title">Student Visa</div><div class="timeline-desc">3–5 weeks — Full-time study at a licensed UK institution</div></div>
-        <div class="timeline-item" style="margin-bottom:0"><div class="timeline-title">Family / Settlement</div><div class="timeline-desc">8–24 weeks — Joining family or settling permanently in the UK</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ REGISTER ════════════════════════════════════════════════════ -->
-<div id="page-register" class="page">
-  <div class="container" style="max-width:480px">
-    <div class="card">
-      <div class="card-header"><div class="card-icon">👤</div><div><div class="card-title">Create your account</div><div class="card-sub">UK Visas & Immigration Portal</div></div></div>
-      <div class="alert alert-info">ℹ️ You will receive all application updates at your email address. Please ensure it is correct.</div>
-      <div class="form-group"><label>Full name <span class="required">*</span></label><input type="text" id="reg-name" placeholder="As it appears on your passport"></div>
-      <div class="form-group"><label>Email address <span class="required">*</span></label><input type="email" id="reg-email" placeholder="your@email.com"></div>
-      <div class="form-group"><label>Nationality <span class="required">*</span></label>
-        <select id="reg-nationality">
-          <option value="">Select your nationality</option>
-          <option>Afghan</option><option>Albanian</option><option>Algerian</option><option>American</option><option>Australian</option><option>Austrian</option><option>Belgian</option><option>Brazilian</option><option>Canadian</option><option>Chinese</option><option>Danish</option><option>Dutch</option><option>Egyptian</option><option>Ethiopian</option><option>Finnish</option><option>French</option><option>German</option><option>Greek</option><option>Indian</option><option>Indonesian</option><option>Iranian</option><option>Iraqi</option><option>Irish</option><option>Italian</option><option>Japanese</option><option>Kenyan</option><option>Lebanese</option><option>Malaysian</option><option>Mexican</option><option>Moroccan</option><option>Nigerian</option><option>Norwegian</option><option>Pakistani</option><option>Philippine</option><option>Polish</option><option>Portuguese</option><option>Romanian</option><option>Russian</option><option>Saudi Arabian</option><option>South African</option><option>Spanish</option><option>Swedish</option><option>Swiss</option><option>Syrian</option><option>Thai</option><option>Turkish</option><option>Ukrainian</option><option>Other</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Date of birth <span class="required">*</span></label><input type="date" id="reg-dob"></div>
-      <div class="form-group"><label>Password <span class="required">*</span></label><div class="pwd-wrap"><input type="password" id="reg-pass" placeholder="Min. 8 characters"><button class="eye-btn" onclick="togglePwd('reg-pass',this)">👁</button></div></div>
-      <div class="form-group"><label>Confirm password <span class="required">*</span></label><div class="pwd-wrap"><input type="password" id="reg-pass2" placeholder="Repeat password"><button class="eye-btn" onclick="togglePwd('reg-pass2',this)">👁</button></div></div>
-      <div id="reg-error" class="alert alert-danger" style="display:none"></div>
-      <button class="btn btn-primary" style="width:100%" id="regBtn" onclick="register()">Create account</button>
-      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px">Already have an account? <a href="#" onclick="showPage('login');return false" style="color:var(--navy)">Sign in</a></p>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ LOGIN ════════════════════════════════════════════════════════ -->
-<div id="page-login" class="page">
-  <div class="container" style="max-width:420px">
-    <div class="card">
-      <div class="card-header"><div class="card-icon">🔐</div><div><div class="card-title">Sign in to your account</div><div class="card-sub">UK Visas & Immigration Portal</div></div></div>
-      <div class="form-group"><label>Email address</label><input type="email" id="login-email" placeholder="your@email.com"></div>
-      <div class="form-group"><label>Password</label><div class="pwd-wrap"><input type="password" id="login-pass" placeholder="Your password"><button class="eye-btn" onclick="togglePwd('login-pass',this)">👁</button></div></div>
-      <div id="login-error" class="alert alert-danger" style="display:none"></div>
-      <button class="btn btn-primary" style="width:100%;margin-bottom:10px" id="loginBtn" onclick="doLogin()">Sign in</button>
-      <p style="text-align:center;font-size:13px;color:var(--muted)">No account? <a href="#" onclick="showPage('register');return false" style="color:var(--navy)">Register here</a></p>
-      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
-      <p style="font-size:12px;color:var(--muted);text-align:center">Admin demo: admin@ukvi.gov.uk / admin123</p>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ APPLY ════════════════════════════════════════════════════════ -->
-<div id="page-apply" class="page">
-  <div class="container">
-    <div class="step-indicator" id="stepIndicator">
-      <div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Visa type</div></div>
-      <div class="step-line" id="line1"></div>
-      <div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Personal details</div></div>
-      <div class="step-line" id="line2"></div>
-      <div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Travel & purpose</div></div>
-      <div class="step-line" id="line3"></div>
-      <div class="step" id="step4"><div class="step-num">4</div><div class="step-label">Review & submit</div></div>
-    </div>
-
-    <!-- Step 1 -->
-    <div id="form-step1" class="card">
-      <div class="card-header"><div class="card-icon">🗂</div><div><div class="card-title">Select visa category</div><div class="card-sub">Choose the visa type that matches your purpose</div></div></div>
-      <div class="visa-types">
-        <div class="visa-card" id="vc-visit" onclick="selectVisa('visit-standard','vc-visit')">
-          <div class="visa-card-icon">✈️</div><div class="visa-card-title">Visit Visa (Standard)</div>
-          <div class="visa-card-desc">Tourism, family visits, short-term stays up to 6 months</div>
-        </div>
-        <div class="visa-card" id="vc-visit-p" onclick="selectVisa('visit-priority','vc-visit-p')">
-          <div class="visa-card-icon">⚡</div><div class="visa-card-title">Visit Visa (Priority)</div>
-          <div class="visa-card-desc">Expedited processing — decision within 5 working days</div>
-        </div>
-        <div class="visa-card" id="vc-work" onclick="selectVisa('skilled-worker','vc-work')">
-          <div class="visa-card-icon">💼</div><div class="visa-card-title">Skilled Worker Visa</div>
-          <div class="visa-card-desc">Work in the UK with a licensed sponsor employer</div>
-        </div>
-        <div class="visa-card" id="vc-student" onclick="selectVisa('student','vc-student')">
-          <div class="visa-card-icon">🎓</div><div class="visa-card-title">Student Visa</div>
-          <div class="visa-card-desc">Study at a licensed UK educational institution</div>
-        </div>
-        <div class="visa-card" id="vc-family" onclick="selectVisa('family','vc-family')">
-          <div class="visa-card-icon">👨‍👩‍👧</div><div class="visa-card-title">Family Visa</div>
-          <div class="visa-card-desc">Join or accompany a family member settled in the UK</div>
-        </div>
-        <div class="visa-card" id="vc-business" onclick="selectVisa('business','vc-business')">
-          <div class="visa-card-icon">🤝</div><div class="visa-card-title">Business Visitor Visa</div>
-          <div class="visa-card-desc">Attend meetings, conferences, or training in the UK</div>
+    <div class="container">
+      <div id="homeScreen" class="screen active">
+        <div style="text-align: center; padding: 40px 20px;">
+          <div style="font-size: 64px; margin-bottom: 20px;">🇬🇧</div>
+          <h2 style="font-size: 24px; margin-bottom: 12px;">UK Visa Application</h2>
+          <p style="color: #6b7280; margin-bottom: 30px; line-height: 1.6;">Apply for your UK visa online. Complete the form in 5 simple steps.</p>
+          <button class="btn-primary" onclick="goToScreen('step1')">Start Application</button>
+          <button class="btn-secondary" onclick="goToScreen('adminLogin')" style="margin-top: 12px;">Admin Portal</button>
         </div>
       </div>
-      <div id="visa-specific-fields"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:8px">
-        <button class="btn btn-primary" onclick="nextStep(2)">Continue →</button>
-      </div>
-    </div>
-
-    <!-- Step 2 -->
-    <div id="form-step2" style="display:none">
-      <div class="card">
-        <div class="card-header"><div class="card-icon">👤</div><div><div class="card-title">Personal information</div></div></div>
-        <div class="grid-2">
-          <div class="form-group"><label>First name <span class="required">*</span></label><input type="text" id="f-fname" placeholder="As on passport"></div>
-          <div class="form-group"><label>Surname <span class="required">*</span></label><input type="text" id="f-lname" placeholder="As on passport"></div>
-        </div>
-        <div class="grid-3">
-          <div class="form-group"><label>Date of birth <span class="required">*</span></label><input type="date" id="f-dob"></div>
-          <div class="form-group"><label>Place of birth <span class="required">*</span></label><input type="text" id="f-pob" placeholder="City, Country"></div>
-          <div class="form-group"><label>Gender <span class="required">*</span></label><select id="f-gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Non-binary</option><option>Prefer not to say</option></select></div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Nationality <span class="required">*</span></label><input type="text" id="f-nat" placeholder="Your nationality"></div>
-          <div class="form-group"><label>Country of residence <span class="required">*</span></label><input type="text" id="f-res" placeholder="Current country of residence"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-icon">🛂</div><div><div class="card-title">Passport information</div></div></div>
-        <div class="grid-2">
-          <div class="form-group"><label>Passport number <span class="required">*</span></label><input type="text" id="f-pnum" placeholder="e.g. AB1234567"></div>
-          <div class="form-group"><label>Issuing country <span class="required">*</span></label><input type="text" id="f-piss" placeholder="Country that issued passport"></div>
-        </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Issue date <span class="required">*</span></label><input type="date" id="f-pissdate"></div>
-          <div class="form-group"><label>Expiry date <span class="required">*</span></label><input type="date" id="f-pexp"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-icon">📞</div><div><div class="card-title">Contact details</div></div></div>
-        <div class="grid-2">
-          <div class="form-group"><label>Email address <span class="required">*</span></label><input type="email" id="f-email" placeholder="your@email.com"></div>
-          <div class="form-group"><label>Phone number <span class="required">*</span></label><input type="tel" id="f-phone" placeholder="+251 911 123456"></div>
-        </div>
-        <div class="form-group"><label>Home address <span class="required">*</span></label><textarea id="f-addr" placeholder="Full address including postcode / zip code"></textarea></div>
-      </div>
-      <div style="display:flex;justify-content:space-between">
-        <button class="btn btn-outline" onclick="nextStep(1)">← Back</button>
-        <button class="btn btn-primary" onclick="nextStep(3)">Continue →</button>
-      </div>
-    </div>
-
-    <!-- Step 3 -->
-    <div id="form-step3" style="display:none">
-      <div class="card">
-        <div class="card-header"><div class="card-icon">🌍</div><div><div class="card-title">Travel & purpose</div></div></div>
-        <div class="grid-2">
-          <div class="form-group"><label>Planned arrival date <span class="required">*</span></label><input type="date" id="f-arrive"></div>
-          <div class="form-group"><label>Planned departure date <span class="required">*</span></label><input type="date" id="f-depart"></div>
-        </div>
-        <div class="form-group"><label>UK accommodation address <span class="required">*</span></label><input type="text" id="f-ukaddr" placeholder="Hotel, host address, or UK contact address"></div>
+      <div id="step1" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 20%"></div></div>
+        <h2 style="margin-bottom: 20px;">WhatsApp Contact</h2>
         <div class="form-group">
-          <label>Purpose of visit <span class="required">*</span></label>
-          <textarea id="f-purpose" maxlength="500" placeholder="Describe your reason for visiting the UK in detail..." oninput="document.getElementById('pc').textContent=this.value.length+'/500'"></textarea>
-          <div class="char-count" id="pc">0/500</div>
+          <label>Country Code</label>
+          <input type="text" id="countryCode" placeholder="+1" value="+1">
         </div>
-        <div class="grid-2">
-          <div class="form-group"><label>Have you visited the UK before?</label><select id="f-prev"><option value="no">No</option><option value="yes">Yes</option></select></div>
-          <div class="form-group"><label>Have you ever been refused a UK visa?</label><select id="f-refused"><option value="no">No</option><option value="yes">Yes</option></select></div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="phoneNumber" placeholder="2025551234">
         </div>
-        <div class="form-group"><label>Monthly income (GBP equivalent)</label><input type="number" id="f-income" placeholder="e.g. 2500" min="0"></div>
-      </div>
-      <div class="card">
-        <div class="card-header"><div class="card-icon">📄</div><div><div class="card-title">Supporting documents checklist</div><div class="card-sub">Confirm you have the following ready to submit</div></div></div>
-        <div style="display:grid;gap:10px">
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" id="doc1"> Valid passport (min. 6 months validity beyond intended stay)</label>
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" id="doc2"> Bank statements (last 3–6 months)</label>
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" id="doc3"> Proof of accommodation in the UK</label>
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" id="doc4"> Travel itinerary / confirmed flight bookings</label>
-          <label style="display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer"><input type="checkbox" id="doc5"> Biometric passport photograph</label>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('homeScreen')">Back</button>
+          <button class="btn-primary" onclick="nextStep(1)">Next</button>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between">
-        <button class="btn btn-outline" onclick="nextStep(2)">← Back</button>
-        <button class="btn btn-primary" onclick="nextStep(4)">Review application →</button>
-      </div>
-    </div>
-
-    <!-- Step 4 Review -->
-    <div id="form-step4" style="display:none">
-      <div class="card">
-        <div class="card-header"><div class="card-icon">✅</div><div><div class="card-title">Review your application</div><div class="card-sub">Please verify all details before submitting</div></div></div>
-        <div id="review-content"></div>
-        <div class="alert alert-warning" style="margin-top:16px">📋 By submitting, you confirm all information is accurate and complete. Providing false information is a criminal offence under UK law.</div>
-        <div style="display:flex;justify-content:space-between;margin-top:16px">
-          <button class="btn btn-outline" onclick="nextStep(3)">← Back</button>
-          <button class="btn btn-gold" id="submitBtn" onclick="submitApplication()">Submit application ✦</button>
+      <div id="step2" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 40%"></div></div>
+        <h2 style="margin-bottom: 20px;">Personal Information</h2>
+        <div class="form-group"><label>First Name</label><input type="text" id="firstName" placeholder="John"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="lastName" placeholder="Doe"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="john@example.com"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date" id="dob"></div>
+        <div class="form-group"><label>Nationality</label><input type="text" id="nationality" placeholder="Nigerian"></div>
+        <div class="form-group"><label>Passport Number</label><input type="text" id="passportNumber" placeholder="A12345678"></div>
+        <div class="form-group"><label>Passport Expiry</label><input type="date" id="passportExpiry"></div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('step1')">Back</button>
+          <button class="btn-primary" onclick="nextStep(2)">Next</button>
         </div>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ STATUS ═══════════════════════════════════════════════════════ -->
-<div id="page-status" class="page">
-  <div class="container" style="max-width:700px">
-    <div class="card">
-      <div class="card-header"><div class="card-icon">📋</div><div><div class="card-title">My applications</div></div></div>
-      <div id="status-content"><p style="color:var(--muted);font-size:14px">Sign in to view your applications.</p><button class="btn btn-primary" style="margin-top:12px" onclick="showPage('login')">Sign in</button></div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ ADMIN ════════════════════════════════════════════════════════ -->
-<div id="page-admin" class="page">
-  <div class="container">
-    <div class="smtp-section">
-      <div class="smtp-title">⚙️ Gmail SMTP configuration</div>
-      <div class="grid-2">
-        <div class="form-group"><label>Gmail address</label><input type="email" id="smtp-user" placeholder="yourapp@gmail.com"></div>
-        <div class="form-group"><label>Gmail App Password</label><div class="pwd-wrap"><input type="password" id="smtp-pass" placeholder="16-character app password"><button class="eye-btn" onclick="togglePwd('smtp-pass',this)">👁</button></div></div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-gold btn-sm" onclick="saveSMTP()">Save SMTP</button>
-        <button class="btn btn-outline btn-sm" onclick="testSMTP()">Test connection</button>
-        <span id="smtp-msg" style="font-size:13px;display:none"></span>
-      </div>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px">⚠ Use a Gmail <strong>App Password</strong> — not your regular password. Enable 2FA → Google Account → Security → App Passwords → Generate. This is stored server-side in <code>data/config.json</code>.</p>
-    </div>
-    <div class="card">
-      <div class="card-header" style="justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:10px"><div class="card-icon">📂</div><div><div class="card-title">All applications</div></div></div>
-        <div id="admin-counts" style="display:flex;gap:16px;font-size:13px"></div>
-      </div>
-      <div id="admin-list"><p style="color:var(--muted);font-size:13px">Loading...</p></div>
-    </div>
-  </div>
-</div>
-
-<!-- CERTIFICATE MODAL -->
-<div class="modal-bg" id="certModal">
-  <div class="modal" style="max-width:660px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div><div class="modal-title">Visa Approval Certificate</div><div class="modal-sub">Official document — save or print for your records</div></div>
-      <button class="btn btn-outline btn-sm" onclick="closeCert()">✕ Close</button>
-    </div>
-    <div id="certificate"></div>
-    <div style="margin-top:16px;display:flex;gap:10px;justify-content:center">
-      <button class="btn btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
-      <button class="btn btn-outline" onclick="closeCert()">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- DETAIL MODAL (admin) -->
-<div class="modal-bg" id="detailModal">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="modal-title" id="detail-title">Application details</div>
-      <button class="btn btn-outline btn-sm" onclick="closeDetail()">✕</button>
-    </div>
-    <div id="detail-content"></div>
-    <div id="detail-actions" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"></div>
-  </div>
-</div>
-
-<script>
-// ── State ────────────────────────────────────────────────────────────────────
-let currentUser = null;
-let currentStep = 1;
-let selectedVisa = '';
-
-const API = '';  // empty = same origin (server.js serves the frontend)
-
-const VISA_LABELS = {
-  'visit-standard':'Visit Visa (Standard)',
-  'visit-priority':'Visit Visa (Priority)',
-  'skilled-worker':'Skilled Worker Visa',
-  'student':'Student Visa',
-  'family':'Family Visa',
-  'business':'Business Visitor Visa'
-};
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-async function api(method, path, body) {
-  const opts = { method, headers: {'Content-Type':'application/json'} };
-  if (body) opts.body = JSON.stringify(body);
-  const r = await fetch(API + path, opts);
-  return r.json();
-}
-
-function g(id){ const e=document.getElementById(id); return e?e.value.trim()||'—':'—'; }
-function togglePwd(id,btn){ const e=document.getElementById(id); e.type=e.type==='password'?'text':'password'; btn.textContent=e.type==='password'?'👁':'🙈'; }
-function setLoading(btnId, loading, label=''){
-  const btn=document.getElementById(btnId);
-  if(!btn) return;
-  btn.disabled=loading;
-  btn.innerHTML=loading?'<span class="spinner"></span> Please wait…':label;
-}
-
-// ── Navigation ────────────────────────────────────────────────────────────────
-function showPage(pg){
-  if(pg==='apply' && !currentUser){ showPage('login'); return; }
-  if(pg==='admin' && (!currentUser||!currentUser.isAdmin)){ showPage('home'); return; }
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+pg).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  const map={home:0,apply:1,status:2,admin:3};
-  const items=document.querySelectorAll('.nav-item');
-  if(map[pg]!==undefined && items[map[pg]]) items[map[pg]].classList.add('active');
-  if(pg==='status') loadStatus();
-  if(pg==='admin') loadAdmin();
-}
-function navTo(pg,el){
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  el.classList.add('active');
-  showPage(pg);
-}
-
-// ── Auth ──────────────────────────────────────────────────────────────────────
-async function register(){
-  const name=document.getElementById('reg-name').value.trim();
-  const email=document.getElementById('reg-email').value.trim();
-  const nationality=document.getElementById('reg-nationality').value;
-  const dob=document.getElementById('reg-dob').value;
-  const password=document.getElementById('reg-pass').value;
-  const pass2=document.getElementById('reg-pass2').value;
-  const err=document.getElementById('reg-error');
-  err.style.display='none';
-  if(!name||!email||!nationality||!dob||!password){err.textContent='Please fill in all required fields.';err.style.display='flex';return;}
-  if(password.length<8){err.textContent='Password must be at least 8 characters.';err.style.display='flex';return;}
-  if(password!==pass2){err.textContent='Passwords do not match.';err.style.display='flex';return;}
-  setLoading('regBtn',true);
-  const res=await api('POST','/api/register',{name,email,nationality,dob,password});
-  setLoading('regBtn',false,'Create account');
-  if(res.error){err.textContent=res.error;err.style.display='flex';return;}
-  loginAs(res.user);
-}
-
-async function doLogin(){
-  const email=document.getElementById('login-email').value.trim();
-  const password=document.getElementById('login-pass').value;
-  const err=document.getElementById('login-error');
-  err.style.display='none';
-  setLoading('loginBtn',true);
-  const res=await api('POST','/api/login',{email,password});
-  setLoading('loginBtn',false,'Sign in');
-  if(res.error){err.textContent=res.error;err.style.display='flex';return;}
-  loginAs(res.user);
-}
-
-function loginAs(user){
-  currentUser=user;
-  document.getElementById('userIndicator').style.display='flex';
-  document.getElementById('userNameDisplay').textContent=user.name;
-  document.getElementById('authBtns').style.display='none';
-  if(user.isAdmin) document.getElementById('adminNavItem').style.display='block';
-  // Pre-fill form fields
-  document.getElementById('f-email').value=user.email||'';
-  const parts=(user.name||'').split(' ');
-  document.getElementById('f-fname').value=parts[0]||'';
-  document.getElementById('f-lname').value=parts.slice(1).join(' ')||'';
-  document.getElementById('f-dob').value=user.dob||'';
-  document.getElementById('f-nat').value=user.nationality||'';
-  showPage(user.isAdmin?'admin':'home');
-}
-
-function logout(){
-  currentUser=null;
-  document.getElementById('userIndicator').style.display='none';
-  document.getElementById('authBtns').style.display='flex';
-  document.getElementById('adminNavItem').style.display='none';
-  showPage('home');
-}
-
-// ── SMTP ──────────────────────────────────────────────────────────────────────
-async function saveSMTP(){
-  const smtpUser=document.getElementById('smtp-user').value.trim();
-  const smtpPass=document.getElementById('smtp-pass').value;
-  const msg=document.getElementById('smtp-msg');
-  if(!smtpUser||!smtpPass){msg.textContent='Both fields required.';msg.style.color='#991b1b';msg.style.display='inline';return;}
-  const res=await api('POST','/api/admin/smtp',{smtpUser,smtpPass});
-  msg.textContent=res.ok?'✓ Saved successfully':'Error: '+res.error;
-  msg.style.color=res.ok?'#166534':'#991b1b';
-  msg.style.display='inline';
-  setTimeout(()=>msg.style.display='none',3000);
-}
-async function testSMTP(){
-  const msg=document.getElementById('smtp-msg');
-  msg.textContent='Testing…';msg.style.color=var_muted;msg.style.display='inline';
-  const res=await api('POST','/api/admin/smtp/test',{});
-  msg.textContent=res.ok?'✅ Connected!':'❌ '+res.error;
-  msg.style.color=res.ok?'#166534':'#991b1b';
-}
-const var_muted='#6b7280';
-
-// ── Visa type selection ───────────────────────────────────────────────────────
-function selectVisa(type,cardId){
-  selectedVisa=type;
-  document.querySelectorAll('.visa-card').forEach(c=>c.classList.remove('selected'));
-  document.getElementById(cardId).classList.add('selected');
-  renderVisaSpecific(type);
-}
-
-function renderVisaSpecific(type){
-  const el=document.getElementById('visa-specific-fields');
-  const fields={
-    'visit-standard':`<div class="section-title">📋 Visit visa details</div><div class="grid-2"><div class="form-group"><label>Number of entries</label><select id="vs-entries"><option>Single entry</option><option>Multiple entry</option></select></div><div class="form-group"><label>Duration of stay (days)</label><input type="number" id="vs-duration" placeholder="e.g. 30" min="1" max="180"></div></div>`,
-    'visit-priority':`<div class="section-title">⚡ Priority visit details</div><div class="grid-2"><div class="form-group"><label>Reason for priority</label><input type="text" id="vs-urgency" placeholder="Reason you need expedited processing"></div><div class="form-group"><label>Duration of stay (days)</label><input type="number" id="vs-duration" placeholder="e.g. 14" min="1" max="90"></div></div>`,
-    'skilled-worker':`<div class="section-title">💼 Skilled Worker details</div><div class="grid-2"><div class="form-group"><label>Employer name <span class="required">*</span></label><input type="text" id="vs-employer" placeholder="UK employer name"></div><div class="form-group"><label>Sponsor licence number <span class="required">*</span></label><input type="text" id="vs-sponsor" placeholder="Employer's sponsor licence no."></div></div><div class="grid-2"><div class="form-group"><label>Job title <span class="required">*</span></label><input type="text" id="vs-jobtitle" placeholder="Your role/position"></div><div class="form-group"><label>Annual salary (GBP)</label><input type="number" id="vs-salary" placeholder="e.g. 30000"></div></div>`,
-    'student':`<div class="section-title">🎓 Student visa details</div><div class="grid-2"><div class="form-group"><label>Institution name <span class="required">*</span></label><input type="text" id="vs-uni" placeholder="University or college name"></div><div class="form-group"><label>CAS number <span class="required">*</span></label><input type="text" id="vs-cas" placeholder="Confirmation of Acceptance for Studies no."></div></div><div class="grid-2"><div class="form-group"><label>Course name</label><input type="text" id="vs-course" placeholder="Programme of study"></div><div class="form-group"><label>Course start date</label><input type="date" id="vs-start"></div></div>`,
-    'family':`<div class="section-title">👨‍👩‍👧 Family visa details</div><div class="grid-2"><div class="form-group"><label>Sponsor's full name <span class="required">*</span></label><input type="text" id="vs-spname" placeholder="Name of UK sponsor"></div><div class="form-group"><label>Relationship to sponsor <span class="required">*</span></label><select id="vs-rel"><option>Spouse/Partner</option><option>Child</option><option>Parent</option><option>Sibling</option><option>Other</option></select></div></div><div class="form-group"><label>Sponsor's UK address</label><input type="text" id="vs-spaddr" placeholder="Sponsor's full UK address"></div>`,
-    'business':`<div class="section-title">🤝 Business visitor details</div><div class="grid-2"><div class="form-group"><label>UK company name <span class="required">*</span></label><input type="text" id="vs-biz" placeholder="Name of UK company"></div><div class="form-group"><label>Nature of activity</label><select id="vs-biztype"><option>Attending meeting</option><option>Conference / seminar</option><option>Training</option><option>Negotiation</option><option>Other</option></select></div></div><div class="form-group"><label>UK contact person</label><input type="text" id="vs-contact" placeholder="Name and title of UK contact"></div>`
-  };
-  el.innerHTML=fields[type]||'';
-}
-
-// ── Steps ─────────────────────────────────────────────────────────────────────
-function nextStep(n){
-  if(n>currentStep){
-    if(currentStep===1&&!selectedVisa){alert('Please select a visa type to continue.');return;}
-    if(currentStep===2){
-      const req=['f-fname','f-lname','f-dob','f-pob','f-gender','f-nat','f-res','f-pnum','f-piss','f-pissdate','f-pexp','f-email','f-phone','f-addr'];
-      for(const id of req){const e=document.getElementById(id);if(e&&!e.value.trim()){e.focus();alert('Please fill in all required personal details.');return;}}
-    }
-    if(currentStep===3){
-      const req=['f-arrive','f-depart','f-ukaddr','f-purpose'];
-      for(const id of req){const e=document.getElementById(id);if(e&&!e.value.trim()){e.focus();alert('Please fill in all travel details.');return;}}
-      if(n===4) buildReview();
-    }
-  }
-  document.getElementById('form-step'+currentStep).style.display='none';
-  document.getElementById('form-step'+n).style.display='block';
-  window.scrollTo({top:0,behavior:'smooth'});
-  for(let i=1;i<=4;i++){
-    const s=document.getElementById('step'+i);
-    s.classList.remove('active','done');
-    if(i<n)s.classList.add('done');
-    if(i===n)s.classList.add('active');
-    if(i<4){const l=document.getElementById('line'+i);l.classList.toggle('done',i<n);}
-  }
-  currentStep=n;
-}
-
-function buildReview(){
-  document.getElementById('review-content').innerHTML=`
-    <div class="grid-2" style="margin-bottom:14px">
-      <div><div class="section-title" style="margin-top:0">Visa type</div><p style="font-size:14px;font-weight:600;color:var(--navy)">${VISA_LABELS[selectedVisa]||selectedVisa}</p></div>
-      <div><div class="section-title" style="margin-top:0">Travel dates</div><p style="font-size:14px">${g('f-arrive')} → ${g('f-depart')}</p></div>
-    </div>
-    <div class="section-title">Personal details</div>
-    <div class="grid-2" style="font-size:13px;gap:8px 16px;margin-bottom:14px">
-      <div><span style="color:var(--muted)">Full name: </span>${g('f-fname')} ${g('f-lname')}</div>
-      <div><span style="color:var(--muted)">Date of birth: </span>${g('f-dob')}</div>
-      <div><span style="color:var(--muted)">Nationality: </span>${g('f-nat')}</div>
-      <div><span style="color:var(--muted)">Country of residence: </span>${g('f-res')}</div>
-      <div><span style="color:var(--muted)">Email: </span>${g('f-email')}</div>
-      <div><span style="color:var(--muted)">Phone: </span>${g('f-phone')}</div>
-      <div><span style="color:var(--muted)">Passport no.: </span>${g('f-pnum')}</div>
-      <div><span style="color:var(--muted)">Passport expiry: </span>${g('f-pexp')}</div>
-    </div>
-    <div class="section-title">Purpose of visit</div>
-    <p style="font-size:13px;color:#374151;line-height:1.6">${g('f-purpose')}</p>`;
-}
-
-// ── Submit ────────────────────────────────────────────────────────────────────
-async function submitApplication(){
-  const btn=document.getElementById('submitBtn');
-  btn.innerHTML='<span class="spinner"></span> Submitting…';
-  btn.disabled=true;
-  const payload={
-    visaType:selectedVisa,
-    firstName:g('f-fname'), lastName:g('f-lname'),
-    email:g('f-email'), phone:g('f-phone'),
-    dob:g('f-dob'), gender:g('f-gender'),
-    placeOfBirth:g('f-pob'), nationality:g('f-nat'),
-    residence:g('f-res'), passport:g('f-pnum'),
-    passportIssuer:g('f-piss'), passportIssued:g('f-pissdate'),
-    passportExpiry:g('f-pexp'), address:g('f-addr'),
-    arrivalDate:g('f-arrive'), departureDate:g('f-depart'),
-    ukAddress:g('f-ukaddr'), purpose:g('f-purpose'),
-    previousVisit:g('f-prev'), wasRefused:g('f-refused'),
-    income:g('f-income')
-  };
-  const res=await api('POST','/api/applications',payload);
-  btn.innerHTML='Submit application ✦';
-  btn.disabled=false;
-  if(res.error){alert('Error: '+res.error);return;}
-  alert('✅ Application submitted!\n\nReference: '+res.application.id+'\n\nA confirmation email has been sent to '+payload.email+'.\nYou will receive a decision notification by email.');
-  showPage('status');
-  resetForm();
-}
-
-function resetForm(){
-  selectedVisa='';
-  document.querySelectorAll('.visa-card').forEach(c=>c.classList.remove('selected'));
-  document.getElementById('visa-specific-fields').innerHTML='';
-  ['fname','lname','pob','gender','nat','res','pnum','piss','pissdate','pexp','phone','addr','arrive','depart','ukaddr','purpose','income'].forEach(f=>{
-    const e=document.getElementById('f-'+f); if(e)e.value='';
-  });
-  if(currentStep!==1) nextStep(1);
-}
-
-// ── Status page ───────────────────────────────────────────────────────────────
-async function loadStatus(){
-  const el=document.getElementById('status-content');
-  if(!currentUser){el.innerHTML='<p style="color:var(--muted);font-size:14px">Sign in to view your applications.</p><button class="btn btn-primary" style="margin-top:12px" onclick="showPage(\'login\')">Sign in</button>';return;}
-  el.innerHTML='<p style="color:var(--muted);font-size:13px">Loading…</p>';
-  const apps=await api('GET','/api/applications?email='+encodeURIComponent(currentUser.email));
-  if(!Array.isArray(apps)||!apps.length){el.innerHTML='<p style="color:var(--muted);font-size:14px">No applications yet.</p><button class="btn btn-gold" style="margin-top:12px" onclick="showPage(\'apply\')">Start application →</button>';return;}
-  el.innerHTML=apps.slice().reverse().map(a=>`
-    <div class="app-list-row">
-      <div class="avatar">${(a.firstName||'?')[0]}</div>
-      <div>
-        <div style="font-size:14px;font-weight:600;color:var(--navy)">${VISA_LABELS[a.visaType]||a.visaType}</div>
-        <div style="font-size:12px;color:var(--muted)">Ref: ${a.id} · Submitted ${new Date(a.submittedAt).toLocaleDateString('en-GB')}</div>
-      </div>
-      <span class="badge badge-${a.status}">${a.status.charAt(0).toUpperCase()+a.status.slice(1)}</span>
-      ${a.status==='approved'?`<button class="btn btn-gold btn-sm" onclick='showCert(${JSON.stringify(a)})'>View certificate</button>`:'<span></span>'}
-    </div>`).join('');
-}
-
-// ── Admin panel ───────────────────────────────────────────────────────────────
-async function loadAdmin(){
-  // Load SMTP config
-  const cfg=await api('GET','/api/admin/smtp');
-  if(cfg.smtpUser) document.getElementById('smtp-user').value=cfg.smtpUser;
-
-  const apps=await api('GET','/api/applications?all=true');
-  const counts={pending:0,approved:0,rejected:0};
-  if(Array.isArray(apps)) apps.forEach(a=>counts[a.status]=(counts[a.status]||0)+1);
-  document.getElementById('admin-counts').innerHTML=
-    `<span style="color:var(--muted)">Pending: <b>${counts.pending}</b></span>`+
-    `<span style="color:var(--success)">Approved: <b>${counts.approved}</b></span>`+
-    `<span style="color:var(--danger)">Rejected: <b>${counts.rejected}</b></span>`;
-
-  const el=document.getElementById('admin-list');
-  if(!Array.isArray(apps)||!apps.length){el.innerHTML='<p style="color:var(--muted);font-size:13px;padding:12px 0">No applications yet.</p>';return;}
-  el.innerHTML=apps.slice().reverse().map(a=>`
-    <div class="admin-row">
-      <div style="flex:1">
-        <div style="font-size:14px;font-weight:600;color:var(--navy)">${a.firstName} ${a.lastName}</div>
-        <div style="font-size:12px;color:var(--muted)">${a.email} · ${VISA_LABELS[a.visaType]||a.visaType} · ${new Date(a.submittedAt).toLocaleDateString('en-GB')}</div>
-        <div style="margin-top:4px"><span class="badge badge-${a.status}">${a.status}</span> <span style="font-size:11px;color:var(--muted);margin-left:8px">${a.id}</span></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-outline btn-sm" onclick='viewDetail(${JSON.stringify(a)})'>View</button>
-        ${a.status==='pending'
-          ?`<button class="btn btn-success btn-sm" onclick="decideApp('${a.id}','approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="decideApp('${a.id}','rejected')">Reject</button>`
-          :`<button class="btn btn-outline btn-sm" onclick="decideApp('${a.id}','pending')">Reset</button>`}
-      </div>
-    </div>`).join('');
-}
-
-async function decideApp(id,status){
-  if(status==='approved'&&!confirm('Approve this application and send approval email?')) return;
-  if(status==='rejected'&&!confirm('Reject this application and send rejection email?')) return;
-  const res=await api('PATCH','/api/applications/'+id+'/status',{status});
-  if(res.error){alert('Error: '+res.error);return;}
-  const emailOk=res.emailResult&&res.emailResult.ok;
-  const emailMsg=emailOk?'Email sent ✓':'(SMTP not configured — configure in admin panel to send emails)';
-  alert(`Status updated to: ${status}\n${emailMsg}`);
-  loadAdmin();
-}
-
-function viewDetail(app){
-  document.getElementById('detail-title').textContent=app.firstName+' '+app.lastName;
-  document.getElementById('detail-content').innerHTML=`
-    <div class="grid-2" style="gap:8px;font-size:13px">
-      <div><span style="color:var(--muted)">Visa type: </span><b>${VISA_LABELS[app.visaType]||app.visaType}</b></div>
-      <div><span style="color:var(--muted)">Status: </span><span class="badge badge-${app.status}">${app.status}</span></div>
-      <div><span style="color:var(--muted)">Reference: </span>${app.id}</div>
-      <div><span style="color:var(--muted)">Submitted: </span>${new Date(app.submittedAt).toLocaleString('en-GB')}</div>
-      <div><span style="color:var(--muted)">Email: </span>${app.email}</div>
-      <div><span style="color:var(--muted)">Phone: </span>${app.phone}</div>
-      <div><span style="color:var(--muted)">Nationality: </span>${app.nationality}</div>
-      <div><span style="color:var(--muted)">Passport no.: </span>${app.passport}</div>
-      <div><span style="color:var(--muted)">Arrival: </span>${app.arrivalDate}</div>
-      <div><span style="color:var(--muted)">Departure: </span>${app.departureDate}</div>
-    </div>
-    <div style="margin-top:12px"><span style="font-size:13px;color:var(--muted)">Purpose of visit:</span><p style="font-size:13px;margin-top:4px;line-height:1.6;color:#374151">${app.purpose}</p></div>`;
-  document.getElementById('detail-actions').innerHTML=app.status==='pending'
-    ?`<button class="btn btn-success btn-sm" onclick="decideApp('${app.id}','approved');closeDetail()">Approve & email</button><button class="btn btn-danger btn-sm" onclick="decideApp('${app.id}','rejected');closeDetail()">Reject & email</button><button class="btn btn-outline btn-sm" onclick="closeDetail()">Close</button>`
-    :`<button class="btn btn-outline btn-sm" onclick="closeDetail()">Close</button>`;
-  document.getElementById('detailModal').classList.add('open');
-}
-function closeDetail(){ document.getElementById('detailModal').classList.remove('open'); }
-
-// ── Certificate ───────────────────────────────────────────────────────────────
-function showCert(app){
-  const today=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  const exp=new Date(); exp.setFullYear(exp.getFullYear()+2);
-  const expStr=exp.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-  document.getElementById('certificate').innerHTML=`
-    <div class="certificate">
-      <div class="cert-border">
-        <div class="cert-corner cert-tl"></div><div class="cert-corner cert-tr"></div>
-        <div class="cert-corner cert-bl"></div><div class="cert-corner cert-br"></div>
-        <div class="cert-logo">♔</div>
-        <div class="cert-issuer">United Kingdom Visas & Immigration · His Majesty's Home Office</div>
-        <div class="cert-heading">VISA APPROVAL CERTIFICATE</div>
-        <div class="cert-subheading">This document certifies approval of a UK immigration visa application</div>
-        <div class="cert-divider"></div>
-        <div class="cert-granted">This certificate is hereby granted to</div>
-        <div class="cert-name">${app.firstName} ${app.lastName}</div>
-        <div class="cert-details">
-          <div class="cert-detail-item"><div class="cert-detail-label">Visa Category</div><div class="cert-detail-value">${VISA_LABELS[app.visaType]||app.visaType}</div></div>
-          <div class="cert-detail-item"><div class="cert-detail-label">Reference Number</div><div class="cert-detail-value">${app.id}</div></div>
-          <div class="cert-detail-item"><div class="cert-detail-label">Nationality</div><div class="cert-detail-value">${app.nationality}</div></div>
-          <div class="cert-detail-item"><div class="cert-detail-label">Date of Approval</div><div class="cert-detail-value">${today}</div></div>
-          <div class="cert-detail-item"><div class="cert-detail-label">Valid From</div><div class="cert-detail-value">${app.arrivalDate}</div></div>
-          <div class="cert-detail-item"><div class="cert-detail-label">Valid Until</div><div class="cert-detail-value">${expStr}</div></div>
+      <div id="step3" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+        <h2 style="margin-bottom: 20px;">Travel Details</h2>
+        <div class="form-group">
+          <label>Visa Type</label>
+          <select id="visaType">
+            <option value="">Select visa type</option>
+            <option value="visit-standard">Visit Visa (Standard)</option>
+            <option value="visit-priority">Visit Visa (Priority)</option>
+            <option value="skilled-worker">Skilled Worker Visa</option>
+            <option value="student">Student Visa</option>
+            <option value="family">Family Visa</option>
+            <option value="business">Business Visitor Visa</option>
+          </select>
         </div>
-        <div class="cert-divider"></div>
-        <div class="cert-footer">
-          <div style="font-size:12px;color:var(--muted);line-height:2;font-family:'Segoe UI',sans-serif">
-            Passport No. <b style="color:var(--navy)">${app.passport}</b><br>
-            Date of Birth: <b style="color:var(--navy)">${app.dob}</b><br>
-            Travel Window: <b style="color:var(--navy)">${app.arrivalDate} → ${app.departureDate}</b>
+        <div class="form-group"><label>Intended Arrival Date</label><input type="date" id="arrivalDate"></div>
+        <div class="form-group"><label>Intended Departure Date</label><input type="date" id="departureDate"></div>
+        <div class="form-group"><label>Purpose of Visit</label><textarea id="purposeOfVisit" placeholder="Describe your purpose..."></textarea></div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('step2')">Back</button>
+          <button class="btn-primary" onclick="nextStep(3)">Next</button>
+        </div>
+      </div>
+      <div id="step4" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 80%"></div></div>
+        <h2 style="margin-bottom: 20px;">Upload Documents</h2>
+        <div class="form-group">
+          <label>Applicant Photo</label>
+          <div class="file-upload" onclick="document.getElementById('photoInput').click()">
+            <div class="file-upload-icon">📷</div>
+            <p>Tap to upload photo</p>
+            <small>JPG, PNG (max 5MB)</small>
           </div>
-          <div style="text-align:right">
-            <div style="width:150px;margin-left:auto">
-              <div class="cert-sig-line">
-                <div class="cert-sig-name">Entry Clearance Officer</div>
-                <div class="cert-sig-title">UK Visas & Immigration — Home Office</div>
-              </div>
+          <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+          <div id="photoPreview"></div>
+        </div>
+        <div class="form-group">
+          <label>Passport Page</label>
+          <div class="file-upload" onclick="document.getElementById('passportInput').click()">
+            <div class="file-upload-icon">📄</div>
+            <p>Tap to upload passport page</p>
+            <small>JPG, PNG (max 5MB)</small>
+          </div>
+          <input type="file" id="passportInput" accept="image/*" onchange="handlePassportUpload(event)">
+          <div id="passportPreview"></div>
+        </div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('step3')">Back</button>
+          <button class="btn-primary" onclick="nextStep(4)">Next</button>
+        </div>
+      </div>
+      <div id="step5" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 90%"></div></div>
+        <h2 style="margin-bottom: 20px;">Supporting Documents</h2>
+        <p style="color: #6b7280; margin-bottom: 16px;">Check all documents you're submitting:</p>
+        <div class="checkbox-group">
+          <div class="checkbox-item"><input type="checkbox" id="doc1" value="birth-certificate"><label for="doc1">Birth Certificate</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="doc2" value="bank-statement"><label for="doc2">Bank Statement (last 3 months)</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="doc3" value="employment-letter"><label for="doc3">Employment Letter</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="doc4" value="accommodation"><label for="doc4">Accommodation Proof</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="doc5" value="travel-insurance"><label for="doc5">Travel Insurance</label></div>
+          <div class="checkbox-item"><input type="checkbox" id="doc6" value="return-ticket"><label for="doc6">Return Ticket</label></div>
+        </div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('step4')">Back</button>
+          <button class="btn-primary" onclick="nextStep(5)">Review</button>
+        </div>
+      </div>
+      <div id="step6" class="screen">
+        <div class="progress-bar"><div class="progress-fill" style="width: 100%"></div></div>
+        <h2 style="margin-bottom: 20px;">Review Application</h2>
+        <div class="review-card">
+          <h3>Contact Information</h3>
+          <div class="review-item"><label>WhatsApp</label><span id="reviewWhatsApp"></span></div>
+        </div>
+        <div class="review-card">
+          <h3>Personal Information</h3>
+          <div class="review-item"><label>Name</label><span id="reviewName"></span></div>
+          <div class="review-item"><label>Email</label><span id="reviewEmail"></span></div>
+          <div class="review-item"><label>Date of Birth</label><span id="reviewDob"></span></div>
+          <div class="review-item"><label>Nationality</label><span id="reviewNationality"></span></div>
+          <div class="review-item"><label>Passport</label><span id="reviewPassport"></span></div>
+        </div>
+        <div class="review-card">
+          <h3>Travel Details</h3>
+          <div class="review-item"><label>Visa Type</label><span id="reviewVisaType"></span></div>
+          <div class="review-item"><label>Arrival</label><span id="reviewArrival"></span></div>
+          <div class="review-item"><label>Departure</label><span id="reviewDeparture"></span></div>
+        </div>
+        <div class="review-card">
+          <h3>Documents</h3>
+          <div class="review-images" id="reviewImages"></div>
+        </div>
+        <div class="button-group">
+          <button class="btn-secondary" onclick="goToScreen('step5')">Back</button>
+          <button class="btn-primary" onclick="submitApplication()">Submit</button>
+        </div>
+      </div>
+      <div id="successScreen" class="screen">
+        <div class="success-screen">
+          <div class="success-icon">✅</div>
+          <h2>Application Submitted!</h2>
+          <p>Your application has been received and is under review.</p>
+          <div class="reference-box">
+            <div class="label">Your Reference Number</div>
+            <div class="value" id="successReference"></div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot">1</div>
+              <div class="timeline-content"><h4>Application Received</h4><p>We've received your application</p></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">2</div>
+              <div class="timeline-content"><h4>Under Review</h4><p>Our team is reviewing your documents</p></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot">3</div>
+              <div class="timeline-content"><h4>Decision Made</h4><p>We'll notify you via email & WhatsApp</p></div>
             </div>
           </div>
+          <p style="font-size: 14px; color: #6b7280; margin-top: 20px;">Check your email for confirmation. You can track your application status anytime.</p>
+          <button class="btn-primary" onclick="goToScreen('homeScreen')" style="margin-top: 20px;">Back to Home</button>
         </div>
-        <div class="cert-ref">Present this certificate alongside your valid passport at the UK port of entry.<br>Reference: <span class="ref-number">${app.id}</span> · Issued: ${today}</div>
       </div>
-    </div>`;
-  document.getElementById('certModal').classList.add('open');
-}
-function closeCert(){ document.getElementById('certModal').classList.remove('open'); }
-</script>
+      <div id="adminLogin" class="screen">
+        <div style="padding: 40px 20px; text-align: center;">
+          <h2 style="margin-bottom: 30px;">Admin Portal</h2>
+          <div class="form-group"><label>Password</label><input type="password" id="adminPassword" placeholder="Enter admin password"></div>
+          <div class="button-group">
+            <button class="btn-secondary" onclick="goToScreen('homeScreen')">Back</button>
+            <button class="btn-primary" onclick="adminLogin()">Login</button>
+          </div>
+        </div>
+      </div>
+      <div id="adminDashboard" class="screen">
+        <div class="admin-header">
+          <h2>Admin Dashboard</h2>
+          <button class="btn-secondary" onclick="adminLogout()">Logout</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="number" id="statTotal">0</div><div class="label">Total</div></div>
+          <div class="stat-card"><div class="number" id="statPending">0</div><div class="label">Pending</div></div>
+          <div class="stat-card"><div class="number" id="statApproved">0</div><div class="label">Approved</div></div>
+          <div class="stat-card"><div class="number" id="statRejected">0</div><div class="label">Rejected</div></div>
+        </div>
+        <div class="filter-tabs">
+          <button class="active" onclick="filterApplications('all')">All</button>
+          <button onclick="filterApplications('pending')">Pending</button>
+          <button onclick="filterApplications('approved')">Approved</button>
+          <button onclick="filterApplications('rejected')">Rejected</button>
+        </div>
+        <div id="applicationsList"></div>
+      </div>
+      <div id="adminAppDetail" class="screen">
+        <button class="btn-secondary" onclick="goToScreen('adminDashboard')" style="margin-bottom: 20px;">← Back</button>
+        <div class="review-card"><h3>Applicant Information</h3><div id="detailInfo"></div></div>
+        <div class="review-card"><h3>Documents</h3><div class="review-images" id="detailImages"></div></div>
+        <div class="review-card"><h3>Application Status</h3><div id="detailStatus"></div></div>
+        <div class="button-group">
+          <button class="btn-success" onclick="approveApplication()">Approve</button>
+          <button class="btn-danger" onclick="rejectApplication()">Reject</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="confirmTitle">Confirm Action</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <p id="confirmMessage" style="margin-bottom: 20px; color: #6b7280;"></p>
+      <div class="button-group">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" id="confirmBtn" onclick="executeConfirm()">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <div id="imageModal" class="modal">
+    <div class="modal-content" style="max-height: 90vh;">
+      <div class="modal-header">
+        <span>Image Preview</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <img id="imageModalImg" src="" style="width: 100%; border-radius: 8px;">
+    </div>
+  </div>
+  <script src="/app.js"></script>
 </body>
 </html>
